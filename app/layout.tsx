@@ -15,14 +15,13 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Rishabh Mathane | Full Stack Developer",
   description:
-    "Rishabh Mathane is a Computer Science student and aspiring Full Stack Developer at IIST Indore. SIH 2025 Grand Finalist, passionate about building meaningful digital experiences.",
+    "Rishabh Mathane is a Computer Science student and Full Stack Developer at IIST Indore, passionate about building scalable web applications and meaningful digital experiences.",
   keywords: [
     "Rishabh Mathane",
     "Full Stack Developer",
     "Web Developer",
     "Computer Science Student",
     "IIST Indore",
-    "SIH 2025 Grand Finalist",
   ],
   authors: [{ name: "Rishabh Mathane" }],
   creator: "Rishabh Mathane",

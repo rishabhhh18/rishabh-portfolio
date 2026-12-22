@@ -8,7 +8,7 @@ export default function HoverPopText({
 }: HoverPopTextProps) {
   return (
     <span
-      className="hover-pop-letter"
+      className="hover-pop-heading"
       aria-label={text}
     >
       {Array.from(text).map((char, index) => (

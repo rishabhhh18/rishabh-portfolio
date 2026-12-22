@@ -7,12 +7,125 @@ import HoverPopText from "./components/HoverPopText";
 
 import ParticleBackground from "./components/ParticleBackground";
 
+import CertificationsSection from "./components/CertificationsSection";
 
-import { useRef, useState } from "react";
+import { certifications } from "./data/certifications";
+
+import { useEffect, useRef, useState } from "react";
+
+const NAV_ITEMS = [
+  { label: "Home", href: "#home", id: "home" },
+  { label: "About", href: "#about", id: "about" },
+  { label: "Skills", href: "#skills", id: "skills" },
+  { label: "Education", href: "#education", id: "education" },
+  { label: "Projects", href: "#projects", id: "projects" },
+  { label: "Certifications", href: "#certifications", id: "certifications" },
+  { label: "Achievements", href: "#achievements", id: "achievements" },
+  { label: "Contact", href: "#contact", id: "contact" },
+] as const;
+
+const ACHIEVEMENTS = [
+  {
+    category: "National Competition",
+    title: "Smart India Hackathon 2025 Grand Finalist",
+    meta: "2025",
+    description:
+      "Selected for the national finale through collaborative teamwork, innovative solution design, and full-cycle prototyping.",
+    highlight: true,
+  },
+  {
+    category: "Featured Build",
+    title: "CredLearn Skill Exchange",
+    meta: "Full Stack",
+    description:
+      "Designed and developed a credit-based peer learning platform connecting learners and mentors with Django, Node.js, and MySQL.",
+    highlight: false,
+  },
+  {
+    category: "Academic Milestone",
+    title: "B.Tech in Computer Science",
+    meta: "IIST Indore",
+    description:
+      "Advancing into the third year of Computer Science Engineering with focused hands-on work in web development and databases.",
+    highlight: false,
+  },
+] as const;
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>("home");
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const sectionIds = NAV_ITEMS.map((item) => item.id);
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (sections.length === 0) return;
+
+    const visibleRatios = new Map<string, number>();
+
+    const updateActive = () => {
+      const scrollBottom = window.scrollY + window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+      if (docHeight - scrollBottom <= 40) {
+        setActiveSection("contact");
+        return;
+      }
+
+      if (window.scrollY < 120) {
+        setActiveSection("home");
+        return;
+      }
+
+      let bestId = "";
+      let bestScore = -1;
+
+      for (const section of sections) {
+        const rect = section.getBoundingClientRect();
+        const ratio = visibleRatios.get(section.id) ?? 0;
+        if (ratio <= 0 && (rect.bottom < 120 || rect.top > window.innerHeight * 0.6)) {
+          continue;
+        }
+        const distanceFromAnchor = Math.abs(rect.top - window.innerHeight * 0.25);
+        const score = ratio * 1000 - distanceFromAnchor;
+        if (score > bestScore) {
+          bestScore = score;
+          bestId = section.id;
+        }
+      }
+
+      if (bestId) {
+        setActiveSection(bestId);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          visibleRatios.set(entry.target.id, entry.intersectionRatio);
+        }
+        updateActive();
+      },
+      {
+        rootMargin: "-15% 0px -35% 0px",
+        threshold: [0, 0.15, 0.35, 0.6, 0.85],
+      }
+    );
+
+    for (const section of sections) {
+      observer.observe(section);
+    }
+
+    window.addEventListener("scroll", updateActive, { passive: true });
+    updateActive();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", updateActive);
+    };
+  }, []);
 
     // About section scroll animations
   const aboutRef = useRef<HTMLElement | null>(null);
@@ -81,7 +194,7 @@ const orbitScale = useTransform(
       onMouseMove={(e) =>
         setMouse({ x: e.clientX, y: e.clientY })
       }
-      className="relative min-h-screen bg-[#080610] text-white"
+      className="relative min-h-screen overflow-x-clip bg-[#080610] text-white"
     >
       <ParticleBackground />
       {/* Interactive fixed background */}
@@ -118,7 +231,7 @@ const orbitScale = useTransform(
   </a>
 
   {/* Navigation Glass Capsule */}
-  <div className="hidden md:flex items-center gap-1 rounded-full p-2 transition-all duration-700 ease-out"
+  <div className="hidden md:flex items-center gap-0.5 rounded-full p-1.5 transition-all duration-700 ease-out lg:gap-1 lg:p-2"
   style={{
     background: "linear-gradient(135deg, rgba(255,255,255,0.075), rgba(255,255,255,0.015) 45%, rgba(168,85,247,0.025))",
     backdropFilter: "blur(7px) saturate(190%)",
@@ -131,54 +244,34 @@ const orbitScale = useTransform(
     `,
   }}
   >
+    {NAV_ITEMS.map((item) => {
+      const isActive = activeSection === item.id;
+      const isContact = item.id === "contact";
 
-    <a
-      href="#home"
-      className="rounded-full px-4 py-2 text-sm text-gray-300 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/[0.10] hover:text-white hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]"
-    >
-      Home
-    </a>
-
-    <a
-      href="#about"
-      className="rounded-full px-4 py-2 text-sm text-gray-300 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/[0.10] hover:text-white hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]"    >
-      About
-    </a>
-
-    <a
-  href="#skills"
-  className="rounded-full px-4 py-2 text-sm text-gray-300 transition-all duration-300 hover:text-purple-300"
->
-  Skills
-</a>
-
-<a
-  href="#education"
-  className="rounded-full px-4 py-2 text-sm text-gray-300 transition-all duration-300 hover:text-purple-300"
->
-  Education
-</a>
-
-<a
-  href="#achievements"
-  className="rounded-full px-4 py-2 text-sm text-gray-300 transition-all duration-300 hover:text-purple-300"
->
-  Achievements
-</a>
-
-    <a
-      href="#projects"
-      className="rounded-full px-4 py-2 text-sm text-gray-300 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/[0.10] hover:text-white hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]"    >
-      Projects
-    </a>
-
-    <a
-      href="#contact"
-      className="rounded-full bg-purple-500/[0.10] px-4 py-2 text-sm text-purple-200 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-purple-400/[0.20] hover:shadow-[0_0_20px_rgba(168,85,247,0.20)]"
-    >
-      Contact ↗
-    </a>
-
+      return (
+        <a
+          key={item.id}
+          href={item.href}
+          onClick={() => setActiveSection(item.id)}
+          aria-current={isActive ? "page" : undefined}
+          className={
+            isContact
+              ? `whitespace-nowrap rounded-full px-2.5 py-2 text-xs transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:px-4 lg:text-sm ${
+                  isActive
+                    ? "bg-purple-500/30 text-white shadow-[0_0_20px_rgba(168,85,247,0.35),inset_0_1px_1px_rgba(255,255,255,0.22)]"
+                    : "bg-purple-500/[0.12] text-purple-200 hover:bg-purple-400/[0.22] hover:shadow-[0_0_20px_rgba(168,85,247,0.20)]"
+                }`
+              : `whitespace-nowrap rounded-full px-2.5 py-2 text-xs transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:px-4 lg:text-sm ${
+                  isActive
+                    ? "bg-purple-500/20 text-white shadow-[0_0_18px_rgba(168,85,247,0.22),inset_0_1px_1px_rgba(255,255,255,0.2)]"
+                    : "text-gray-300 hover:bg-white/[0.10] hover:text-white hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]"
+                }`
+          }
+        >
+          {isContact ? "Contact ↗" : item.label}
+        </a>
+      );
+    })}
   </div>
 
 {/* Mobile Menu Button */}
@@ -186,31 +279,39 @@ const orbitScale = useTransform(
   onClick={() => setMenuOpen(!menuOpen)}
   className="md:hidden rounded-full border border-purple-400/30 bg-white/5 px-4 py-2 text-xl text-white backdrop-blur-xl"
   aria-label="Toggle navigation menu"
+  aria-expanded={menuOpen}
+  aria-controls="mobile-nav-menu"
 >
   {menuOpen ? "✕" : "☰"}
 </button>
 
 {/* Mobile Dropdown */}
 {menuOpen && (
-  <div className="absolute right-0 top-16 z-50 flex w-56 flex-col gap-2 rounded-2xl border border-purple-400/30 bg-[#110b1d]/95 p-4 shadow-[0_10px_40px_rgba(168,85,247,0.2)] backdrop-blur-xl md:hidden">
-    {[
-      ["Home", "#home"],
-      ["About", "#about"],
-      ["Skills", "#skills"],
-      ["Education", "#education"],
-      ["Achievements", "#achievements"],
-      ["Projects", "#projects"],
-      ["Contact", "#contact"],
-    ].map(([label, href]) => (
-      <a
-        key={label}
-        href={href}
-        onClick={() => setMenuOpen(false)}
-        className="rounded-xl px-4 py-3 text-sm text-gray-200 transition hover:bg-purple-500/20 hover:text-purple-300"
-      >
-        {label}
-      </a>
-    ))}
+  <div
+    id="mobile-nav-menu"
+    className="absolute right-0 top-16 z-50 flex w-56 flex-col gap-1.5 rounded-2xl border border-purple-400/30 bg-[#110b1d]/95 p-4 shadow-[0_10px_40px_rgba(168,85,247,0.2)] backdrop-blur-xl md:hidden"
+  >
+    {NAV_ITEMS.map((item) => {
+      const isActive = activeSection === item.id;
+      return (
+        <a
+          key={item.id}
+          href={item.href}
+          aria-current={isActive ? "page" : undefined}
+          onClick={() => {
+            setActiveSection(item.id);
+            setMenuOpen(false);
+          }}
+          className={`rounded-xl px-4 py-3 text-sm transition ${
+            isActive
+              ? "border border-purple-400/30 bg-purple-500/20 text-purple-200"
+              : "text-gray-200 hover:bg-purple-500/20 hover:text-purple-300"
+          }`}
+        >
+          {item.label}
+        </a>
+      );
+    })}
   </div>
 )}
 
@@ -220,18 +321,18 @@ const orbitScale = useTransform(
         {/* Hero */}
         <section
           id="home"
-          className="mx-auto flex min-h-[80vh] max-w-7xl flex-col items-center justify-center px-6 py-20 text-center"
+          className="mx-auto flex min-h-[80vh] max-w-7xl scroll-mt-24 flex-col items-center justify-center px-6 py-20 text-center"
         >
 
-          <div className="mb-8 rounded-full border border-purple-400/30 bg-purple-500/10 px-5 py-2 text-sm text-purple-300 backdrop-blur-xl">
-            ✦ Computer Science Student · SIH 2025 Grand Finalist
+          <div className="mb-8 rounded-full border border-purple-400/30 bg-purple-500/10 px-4 py-2 text-xs text-purple-300 backdrop-blur-xl sm:px-5 sm:text-sm">
+            ✦ Full Stack Developer · Computer Science Student
           </div>
 
           <p className="mb-5 text-sm uppercase tracking-[0.35em] text-gray-400">
             <HoverPopText text="Hello, I'm Rishabh Mathane" />
           </p>
 
-          <h1 className="max-w-5xl text-5xl font-bold leading-tight tracking-tight sm:text-6xl md:text-8xl">
+          <h1 className="max-w-5xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl md:text-8xl">
             <HoverPopText text="Building ideas" />
             <br />
             <HoverPopText text="into" />{" "}
@@ -241,9 +342,9 @@ const orbitScale = useTransform(
           </h1>
 
           <p className="mt-8 max-w-2xl text-base leading-8 text-gray-400 md:text-lg">
-            I'm a Computer Science student and aspiring Full Stack Developer
-            passionate about building meaningful digital experiences,
-            solving problems and turning ideas into reality.
+            I&apos;m a Full Stack Developer and Computer Science student
+            passionate about building scalable web applications,
+            solving real-world problems, and turning ideas into digital products.
           </p>
 
           <div className="mt-10 flex flex-wrap justify-center gap-4">
@@ -268,8 +369,8 @@ const orbitScale = useTransform(
           <div className="mt-24 grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3">
 
             <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xl transition hover:-translate-y-2 hover:border-purple-400/40">
-              <h2 className="text-3xl font-bold text-purple-400">SIH '25</h2>
-              <p className="mt-2 text-sm text-gray-400">Grand Finalist</p>
+              <h2 className="text-3xl font-bold text-purple-400">Full Stack</h2>
+              <p className="mt-2 text-sm text-gray-400">Web Development</p>
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xl transition hover:-translate-y-2 hover:border-purple-400/40">
@@ -294,7 +395,7 @@ const orbitScale = useTransform(
 <section
   ref={aboutRef}
   id="about"
-  className="relative mx-auto max-w-7xl px-6 py-32 overflow-hidden"
+  className="relative mx-auto max-w-7xl scroll-mt-24 px-6 py-32 overflow-hidden"
 >
   <div className="grid items-center gap-16 md:grid-cols-2">
 
@@ -320,13 +421,8 @@ const orbitScale = useTransform(
             style={{
               scale: innerImageScale,
           }}
-          className="w-full h-[550px] object-cover object-center"
-/>       
-
-      <div className="absolute -bottom-6 -right-4 rounded-2xl border border-purple-400/30 bg-[#130b20]/80 px-6 py-4 backdrop-blur-xl">
-        <p className="text-2xl font-bold text-purple-300">SIH '25</p>
-        <p className="text-sm text-gray-400">Grand Finalist</p>
-      </div>
+          className="w-full h-[400px] sm:h-[480px] md:h-[550px] object-cover object-center"
+/>
     </motion.div>
     {/* Floating purple geometry */}
 <div className="absolute -inset-8 pointer-events-none z-10">
@@ -406,9 +502,8 @@ const orbitScale = useTransform(
       </h2>
 
       <p className="text-lg leading-9 text-gray-300">
-        I'm Rishabh Mathane, a Computer Science student and aspiring
-        Full Stack Developer passionate about building meaningful
-        digital experiences.
+        I&apos;m Rishabh Mathane, a Computer Science student and Full Stack
+        Developer passionate about building meaningful digital experiences.
       </p>
 
       <p className="mt-5 text-lg leading-9 text-gray-400">
@@ -424,8 +519,8 @@ const orbitScale = useTransform(
         </div>
 
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl">
-          <h3 className="text-2xl font-bold text-purple-400">SIH '25</h3>
-          <p className="mt-2 text-sm text-gray-400">Grand Finalist</p>
+          <h3 className="text-2xl font-bold text-purple-400">IIST</h3>
+          <p className="mt-2 text-sm text-gray-400">B.Tech Computer Science</p>
         </div>
       </div>
     </div>
@@ -433,10 +528,8 @@ const orbitScale = useTransform(
   </div>
 </section>
 
-{/* PROJECTS SECTION */}
-
 {/* SKILLS SECTION */}
-<section id="skills" className="relative z-10 px-6 py-32 md:px-12">
+<section id="skills" className="relative z-10 scroll-mt-24 px-6 py-32 md:px-12">
   <div className="mx-auto max-w-6xl">
 
     {/* Heading */}
@@ -662,7 +755,7 @@ const orbitScale = useTransform(
 
 
 {/* EDUCATION SECTION */}
-<section id="education" className="relative z-10 px-6 py-32 md:px-12">
+<section id="education" className="relative z-10 scroll-mt-24 px-6 py-32 md:px-12">
   <div className="mx-auto max-w-6xl">
 
     {/* Section Heading */}
@@ -725,7 +818,7 @@ const orbitScale = useTransform(
             </p>
 
             <p className="max-w-2xl text-sm leading-7 text-gray-400 md:text-base">
-              Pursuing a Bachelor's degree in Computer Science Engineering,
+              Pursuing a Bachelor&apos;s degree in Computer Science Engineering,
               building a strong foundation in programming, software
               development, databases and problem-solving.
             </p>
@@ -748,88 +841,10 @@ const orbitScale = useTransform(
   </div>
 </section>
 
-{/* ACHIEVEMENTS SECTION */}
-<section id="achievements" className="relative z-10 px-6 py-32 md:px-12">
-  <div className="mx-auto max-w-6xl">
-
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.7 }}
-      className="mb-14"
-    >
-      <p className="mb-4 text-sm uppercase tracking-[0.3em] text-purple-400">
-        Milestones & Recognition
-      </p>
-
-      <h2 className="text-4xl font-bold text-white md:text-6xl">
-        Achievements<span className="text-purple-400">.</span>
-      </h2>
-
-      <p className="mt-5 max-w-2xl text-gray-400">
-        Milestones that reflect my journey in technology and innovation.
-      </p>
-    </motion.div>
-
-    <motion.div
-      initial={{ opacity: 0, y: 45, scale: 0.96 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.7 }}
-      whileHover={{ y: -8 }}
-      className="group relative overflow-hidden rounded-3xl border border-purple-400/25 bg-gradient-to-br from-purple-950/60 via-[#110d1c] to-[#090610] p-8 backdrop-blur-xl transition-all duration-500 hover:border-purple-400/60 hover:shadow-[0_20px_70px_rgba(168,85,247,0.16)] md:p-12"
-    >
-
-      {/* Background decoration */}
-      <div className="pointer-events-none absolute -right-20 -top-20 h-80 w-80 rounded-full bg-purple-600/15 blur-[100px] transition-transform duration-700 group-hover:scale-125" />
-
-      <div className="relative z-10 grid items-center gap-10 md:grid-cols-[1fr_auto]">
-
-        <div>
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-purple-400/30 bg-purple-500/10 px-4 py-2 text-xs font-semibold tracking-wider text-purple-300">
-            <span>🏆</span>
-            HACKATHON ACHIEVEMENT
-          </div>
-
-          <p className="mb-3 text-sm font-medium uppercase tracking-[0.25em] text-gray-400">
-            Smart India Hackathon · 2025
-          </p>
-
-          <h3 className="text-4xl font-black text-white md:text-6xl">
-            Grand <span className="text-purple-400">Finalist.</span>
-          </h3>
-
-          <p className="mt-6 max-w-xl leading-7 text-gray-400">
-            Reached the Grand Finale of Smart India Hackathon 2025,
-            a milestone in my journey of innovation, teamwork
-            and problem-solving.
-          </p>
-        </div>
-
-        <motion.div
-          animate={{ y: [0, -10, 0], rotate: [0, 4, 0] }}
-          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-          className="mx-auto flex h-36 w-36 items-center justify-center rounded-full border border-purple-400/30 bg-purple-500/10 text-7xl shadow-[0_0_60px_rgba(168,85,247,0.15)] md:h-48 md:w-48 md:text-8xl"
-        >
-          🏆
-        </motion.div>
-
-      </div>
-
-      <div className="relative z-10 mt-10 border-t border-white/10 pt-6">
-        <span className="text-sm font-medium text-purple-300">
-          SIH 2025 · Grand Finalist
-        </span>
-      </div>
-
-    </motion.div>
-  </div>
-</section>
-
+{/* PROJECTS SECTION */}
 <section
   id="projects"
-  className="relative mx-auto max-w-7xl px-6 py-32 overflow-hidden"
+  className="relative mx-auto max-w-7xl scroll-mt-24 px-6 py-32 overflow-hidden"
 >
   {/* Section heading */}
   <div className="mb-16">
@@ -842,7 +857,7 @@ const orbitScale = useTransform(
     </h2>
 
     <p className="mt-5 max-w-2xl text-lg text-gray-400">
-      Things I've built, ideas I've explored, and problems I've
+      Things I&apos;ve built, ideas I&apos;ve explored, and problems I&apos;ve
       tried to solve through technology.
     </p>
   </div>
@@ -953,35 +968,83 @@ transition={{
 
           ))}
         </div>
-
-        {/* Achievement */}
-        
-<motion.div
-  className="mt-8 inline-flex items-center gap-3 rounded-xl border border-purple-400/20 bg-purple-500/10 px-5 py-3 backdrop-blur-xl cursor-pointer"
-  whileHover={{
-    y: -5,
-    scale: 1.04,
-    boxShadow: "0 10px 35px rgba(168, 85, 247, 0.2)",
-  }}
-  transition={{ type: "spring", stiffness: 250, damping: 16 }}
->
-
-            <p className="text-sm font-semibold text-purple-300">
-              SIH 2025
-            </p>
-            <p className="text-xs text-gray-400">
-              <span className="text-xl">🏆</span>
-              Grand Finalist
-            </p>
-          </motion.div>
         </div>
       </div>
     </motion.div>
 </section>
 
+{/* CERTIFICATIONS SECTION */}
+<CertificationsSection items={certifications} />
+
+{/* ACHIEVEMENTS SECTION */}
+<section id="achievements" className="relative z-10 scroll-mt-24 px-6 py-32 md:px-12">
+  <div className="mx-auto max-w-6xl">
+
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.7 }}
+      className="mb-14"
+    >
+      <p className="mb-4 text-sm uppercase tracking-[0.3em] text-purple-400">
+        Milestones &amp; Recognition
+      </p>
+
+      <h2 className="text-4xl font-bold text-white md:text-6xl">
+        Achievements<span className="text-purple-400">.</span>
+      </h2>
+
+      <p className="mt-5 max-w-2xl text-gray-400">
+        Selected accomplishments across engineering projects, academics,
+        and competitive problem-solving.
+      </p>
+    </motion.div>
+
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {ACHIEVEMENTS.map((item, index) => (
+        <motion.article
+          key={item.title}
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.55, delay: index * 0.08 }}
+          whileHover={{ y: -8 }}
+          className={`group relative flex h-full flex-col overflow-hidden rounded-3xl border p-7 backdrop-blur-xl transition-all duration-300 hover:shadow-[0_18px_55px_rgba(168,85,247,0.16)] ${
+            item.highlight
+              ? "border-purple-400/30 bg-gradient-to-br from-purple-950/45 via-[#110d1c] to-[#090610] hover:border-purple-400/60"
+              : "border-purple-400/20 bg-white/[0.035] hover:border-purple-400/50"
+          }`}
+        >
+          <div className="pointer-events-none absolute -right-14 -top-14 h-40 w-40 rounded-full bg-purple-600/15 blur-[75px] opacity-60 transition-opacity duration-500 group-hover:opacity-100" />
+
+          <div className="relative z-10 flex flex-1 flex-col">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <span className="rounded-full border border-purple-400/25 bg-purple-500/10 px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-purple-300">
+                {item.category}
+              </span>
+              <span className="text-xs font-medium text-gray-400">
+                {item.meta}
+              </span>
+            </div>
+
+            <h3 className="text-xl font-bold leading-snug text-white md:text-2xl">
+              {item.title}
+            </h3>
+
+            <p className="mt-4 text-sm leading-7 text-gray-400">
+              {item.description}
+            </p>
+          </div>
+        </motion.article>
+      ))}
+    </div>
+  </div>
+</section>
+
 
 {/* CONTACT SECTION */}
-<section id="contact" className="relative z-10 px-6 py-32 md:px-12">
+<section id="contact" className="relative z-10 scroll-mt-24 px-6 py-32 md:px-12">
   <div className="mx-auto max-w-6xl">
 
     <motion.div
@@ -996,7 +1059,7 @@ transition={{
       </p>
 
       <h2 className="text-4xl font-bold text-white md:text-6xl">
-        Let's Connect<span className="text-purple-400">.</span>
+        Let&apos;s Connect<span className="text-purple-400">.</span>
       </h2>
 
       <p className="mt-5 max-w-2xl text-gray-400">
@@ -1010,11 +1073,11 @@ transition={{
       {/* Contact information */}
       <div className="rounded-3xl border border-purple-400/20 bg-white/[0.035] p-8 backdrop-blur-xl">
         <h3 className="mb-6 text-2xl font-semibold text-white">
-          Let's talk.
+          Let&apos;s talk.
         </h3>
 
         <p className="mb-8 leading-7 text-gray-400">
-          I'm open to internships, collaborations, hackathons
+          I&apos;m open to internships, collaborations, hackathons
           and interesting opportunities.
         </p>
 
